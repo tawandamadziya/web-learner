@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebLearner</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar" aria-label="WebLearner controls">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">WL</span>
+        <span>WebLearner</span>
+      </a>
+      <div class="topbar-actions" aria-label="Capability status">
+        <span class="system-pill" id="voiceSupport">Voice checking</span>
+        <span class="system-pill" id="cameraSupport">Camera checking</span>
+      </div>
+    </header>
+
+    <section class="intro-grid">
+      <div class="intro-copy">
+        <p class="eyebrow">Research cockpit</p>
+        <h1>Ask the web, listen back, and bring the camera into the workflow.</h1>
+        <p class="intro-text">
+          A fast assistant for live web answers, source review, spoken questions, spoken responses, and visual context from your device.
+        </p>
+        <div class="signal-grid" aria-label="System highlights">
+          <div>
+            <strong>Live</strong>
+            <span>Search-backed retrieval</span>
+          </div>
+          <div>
+            <strong>Talk</strong>
+            <span>Speech input and read aloud</span>
+          </div>
+          <div>
+            <strong>Lens</strong>
+            <span>Browser camera snapshots</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="lens-panel" aria-label="Camera panel">
+        <div class="panel-title-row">
+          <div>
+            <p class="eyebrow">Camera</p>
+            <h2>Visual note</h2>
+          </div>
+          <button class="ghost-button" id="cameraToggle" type="button">Start</button>
+        </div>
+        <div class="camera-frame">
+          <video id="cameraPreview" autoplay playsinline muted></video>
+          <img id="snapshotImage" alt="Captured camera snapshot" hidden />
+          <div class="camera-empty" id="cameraEmpty">
+            <strong>Camera standby</strong>
+            <span>Start the camera, capture a frame, then add a note to guide the answer.</span>
+          </div>
+        </div>
+        <canvas id="snapshotCanvas" hidden></canvas>
+        <div class="camera-actions">
+          <button class="secondary-button" id="snapshotButton" type="button" disabled>Capture</button>
+          <button class="secondary-button" id="clearSnapshotButton" type="button" disabled>Clear</button>
+        </div>
+      </aside>
+    </section>
+
+    <section class="composer-panel">
+      <form id="askForm" method="post">
+        <label for="query">Ask WebLearner</label>
+        <div class="composer-grid">
+          <textarea id="query" name="query" rows="3" placeholder="Example: What should I know before building a camera-based learning assistant?" required>{{ query }}</textarea>
+          <div class="command-column">
+            <button class="voice-button" id="voiceButton" type="button">Talk</button>
+            <button class="primary-button" id="submitButton" type="submit">Ask</button>
+          </div>
+        </div>
+
+        <label for="cameraNote">Camera note</label>
+        <textarea id="cameraNote" name="camera_note" rows="2" placeholder="Optional: describe what is in the frame or what you want WebLearner to consider.">{{ camera_note }}</textarea>
+        <p class="status-text" id="interactionStatus" role="status">
+          {% if error %}{{ error }}{% else %}Ready for a question.{% endif %}
+        </p>
+      </form>
+    </section>
+
+    <section class="output-grid">
+      <article class="answer-panel" aria-label="Answer">
+        <div class="panel-title-row">
+          <div>
+            <p class="eyebrow">Answer</p>
+            <h2>Response</h2>
+          </div>
+          <div class="compact-actions">
+            <button class="secondary-button" id="readButton" type="button" {% if not answer %}disabled{% endif %}>Read</button>
+            <button class="secondary-button" id="stopSpeechButton" type="button" disabled>Stop</button>
+          </div>
+        </div>
+        <div class="answer-text" id="answerText">
+          {% if answer %}
+          {{ answer }}
+          {% elif error %}
+          {{ error }}
+          {% else %}
+          <span class="empty-copy">Your summarized answer will appear here.</span>
+          {% endif %}
+        </div>
+      </article>
+
+      <aside class="sources-panel" aria-label="Sources">
+        <div class="panel-title-row">
+          <div>
+            <p class="eyebrow">Sources</p>
+            <h2>Evidence</h2>
+          </div>
+        </div>
+        <ul class="sources-list" id="sourcesList">
+          {% for source in sources %}
+          <li>
+            {% if source.url %}
+            <a href="{{ source.url }}" target="_blank" rel="noreferrer">{{ source.title or source.url }}</a>
+            {% else %}
+            <span>{{ source.title or 'Search result' }}</span>
+            {% endif %}
+            {% if source.snippet %}
+            <p>{{ source.snippet }}</p>
+            {% endif %}
+          </li>
+          {% else %}
+          <li class="empty-source">Sources will appear after a search.</li>
+          {% endfor %}
+        </ul>
+      </aside>
+    </section>
+  </main>
+
+  <script id="initialData" type="application/json">{{ initial_data | tojson }}</script>
+</body>
+</html>
